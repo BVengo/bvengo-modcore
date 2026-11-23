@@ -1,0 +1,38 @@
+schema = 1
+
+[mod]
+id = "bvengomodcore"
+group = "dev.bvengo"
+version = "0.1.0"
+
+[targets]
+minecraft = ["26.1", "26.2", "26.3"]
+loaders = ["fabric", "neoforge"]
+vcs = "26.3-fabric"
+
+[dependencies]
+modmenu = true
+annotations = { loaders = ["neoforge"] }
+
+[compatibility."26.3"]
+fabric = ">=26.3 <26.4"
+neoforge = "[26.3,26.4)"
+
+[publishing]
+maven = true
+
+[metadata]
+name = "BVengo ModCore"
+description = "Shared configuration and client UI for BVengo's mods."
+licence = "All Rights Reserved"
+environment = "*"
+authors = ["BVengo"]
+
+[metadata.entrypoints]
+modmenu = ["dev.bvengo.modcore.client.platform.ModMenuIntegration"]
+
+[metadata.fabric.recommends]
+modmenu = "*"
+
+[metadata.fabric.custom.modmenu]
+badges = ["library"]

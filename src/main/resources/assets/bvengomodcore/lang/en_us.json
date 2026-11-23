@@ -1,0 +1,7 @@
+{
+    "bvengomodcore.config.title": "BVengo Mod Settings",
+    "bvengomodcore.config.empty": "No mod settings registered.",
+    "bvengomodcore.config.previous": "Previous",
+    "bvengomodcore.config.next": "Next",
+    "bvengomodcore.button.toggle": "%s: %s"
+}
