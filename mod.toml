@@ -18,13 +18,16 @@ annotations = { loaders = ["neoforge"] }
 fabric = ">=26.3 <26.4"
 neoforge = "[26.3,26.4)"
 
+[packaging]
+licence_file = "LICENSE.md"
+
 [publishing]
 maven = true
 
 [metadata]
 name = "BVengo ModCore"
 description = "Shared configuration and client UI for BVengo's mods."
-licence = "All Rights Reserved"
+licence = "LGPL-3.0"
 environment = "*"
 authors = ["BVengo"]
 
