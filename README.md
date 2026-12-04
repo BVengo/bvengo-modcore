@@ -5,8 +5,8 @@ Installed separately from the mods that require it.
 
 ## Installation
 
-Place the matching Fabric or NeoForge JAR in your `mods` folder. The 26.1 binary
-also supports 26.1.1 and 26.1.2. Use separate binaries for 26.2 and 26.3.
+Place the matching Minecraft JAR in your `mods` folder. Each JAR supports both
+Fabric and NeoForge. The 26.1 binary also supports 26.1.1 and 26.1.2.
 
 ## Running
 
@@ -17,4 +17,4 @@ Requires Java 25 and the ModKit source revision pinned in
 ./gradlew -Pmodkit.includeBuild=../bvengo-modkit buildAll
 ```
 
-Built JARs are collected in `build/libs`.
+Installable JARs are written to `build/libs`.
