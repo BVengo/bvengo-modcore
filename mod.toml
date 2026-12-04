@@ -14,9 +14,14 @@ vcs = "26.3-fabric"
 modmenu = true
 annotations = { loaders = ["neoforge"] }
 
+[compatibility."26.1"]
+minecraft = ">=26.1 <=26.1.2"
+
+[compatibility."26.2"]
+minecraft = "26.2"
+
 [compatibility."26.3"]
-fabric = ">=26.3 <26.4"
-neoforge = "[26.3,26.4)"
+minecraft = "26.3"
 
 [packaging]
 licence_file = "LICENSE.md"
