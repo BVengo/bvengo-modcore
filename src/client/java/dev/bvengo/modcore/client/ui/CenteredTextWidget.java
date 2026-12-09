@@ -12,7 +12,11 @@ public final class CenteredTextWidget extends StringWidget {
     }
 
     @Override
-    public void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+    //? if >=26.4 {
+    public void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+    //?} else {
+    /*public void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+    *///?}
         int centreX = getX() + getWidth() / 2;
         int textY = getY() + (getHeight() - getFont().lineHeight) / 2;
 

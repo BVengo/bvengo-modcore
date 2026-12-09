@@ -6,7 +6,7 @@ Installed separately from the mods that require it.
 ## Installation
 
 Place the matching Minecraft JAR in your `mods` folder. Each JAR supports both
-Fabric and NeoForge. The 26.1 binary also supports 26.1.1 and 26.1.2.
+Fabric and NeoForge.
 
 ## Running
 

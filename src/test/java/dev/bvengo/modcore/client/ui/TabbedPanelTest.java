@@ -26,7 +26,8 @@ class TabbedPanelTest {
         TestTab second = new TestTab("Second");
         ScreenRectangle area = new ScreenRectangle(0, 24, 320, 180);
         manager.setTabArea(area);
-        TabbedPanel panel = new TabbedPanel(manager, 320, first, second);
+        TabbedPanel panel = new TabbedPanel(manager, 320,
+                new Component[] {first.getTabTitle(), second.getTabTitle()}, first, second);
 
         panel.selectTab(0, false);
         panel.selectTab(1, false);
@@ -40,7 +41,16 @@ class TabbedPanelTest {
     void anEmptyTabSetFailsBeforeBuildingNavigation() {
         TabManager manager = new TabManager(widget -> {}, widget -> {});
 
-        assertThrows(IllegalArgumentException.class, () -> new TabbedPanel(manager, 320));
+        assertThrows(IllegalArgumentException.class, () -> new TabbedPanel(manager, 320, new Component[0]));
+    }
+
+    @Test
+    void missingTitlesFailBeforeBuildingNavigation() {
+        TabManager manager = new TabManager(widget -> {}, widget -> {});
+        TestTab tab = new TestTab("First");
+
+        assertThrows(IllegalArgumentException.class,
+                () -> new TabbedPanel(manager, 320, new Component[0], tab));
     }
 
     private static final class TestTab implements Tab {
@@ -52,12 +62,14 @@ class TabbedPanelTest {
                     ButtonSprites.forButton(Identifier.fromNamespaceAndPath("test", "tab")), widget -> {});
         }
 
-        @Override
+        //? if <26.4
+        //@Override
         public Component getTabTitle() {
             return button.getMessage();
         }
 
-        @Override
+        //? if <26.4
+        //@Override
         public Component getTabExtraNarration() {
             return Component.empty();
         }

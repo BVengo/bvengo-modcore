@@ -6,6 +6,6 @@ permissions:
 
 jobs:
   build:
-    uses: BVengo/bvengo-modkit/.github/workflows/consumer-build.yml@867e2fe6996ec3d78664f679dd2559e4ce8a6d50
+    uses: BVengo/bvengo-modkit/.github/workflows/consumer-build.yml@78c8567121f2a1d0b0c7668459baacf826bf41ab
     with:
-      modkit-ref: 867e2fe6996ec3d78664f679dd2559e4ce8a6d50
+      modkit-ref: 78c8567121f2a1d0b0c7668459baacf826bf41ab

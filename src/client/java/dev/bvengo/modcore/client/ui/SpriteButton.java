@@ -28,7 +28,13 @@ public class SpriteButton extends Button {
     }
 
     @Override
-    public void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
-        GuiSprites.draw(graphics, sprites.select(selected, isHoveredOrFocused()), getX(), getY(), width, height);
+    //? if >=26.4 {
+    public void extractContents(GuiGraphicsExtractor graphics) {
+    //?} else {
+    /*public void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+    *///?}
+        boolean highlighted = isHovered() || isFocused();
+
+        GuiSprites.draw(graphics, sprites.select(selected, highlighted), getX(), getY(), width, height);
     }
 }

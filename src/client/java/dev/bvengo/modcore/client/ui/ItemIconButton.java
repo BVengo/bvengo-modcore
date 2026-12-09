@@ -28,8 +28,14 @@ public abstract class ItemIconButton extends AbstractButton {
     }
 
     @Override
-    public void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
-        if (isHoveredOrFocused()) {
+    //? if >=26.4 {
+    public void extractContents(GuiGraphicsExtractor graphics) {
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
+    //?} else {
+    /*public void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+    *///?}
+        if (isHovered() || isFocused()) {
             graphics.fill(getX(), getY(), getRight(), getBottom(), HOVER_COLOUR);
         }
 

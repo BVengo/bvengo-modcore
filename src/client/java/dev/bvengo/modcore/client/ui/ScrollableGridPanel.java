@@ -169,7 +169,13 @@ public class ScrollableGridPanel<T extends AbstractWidget> extends AbstractConta
     }
 
     @Override
-    protected void extractScrollbar(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+    //? if >=26.4 {
+    protected void extractScrollbar(GuiGraphicsExtractor graphics) {
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
+    //?} else {
+    /*protected void extractScrollbar(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+    *///?}
         GuiSprites.draw(graphics, TRACK, scrollBarX(), viewportTop(), scrollbarWidth(), metrics().height());
         GuiSprites.draw(graphics, SCROLLER, scrollBarX(), scrollBarY(), scrollbarWidth(), scrollerHeight());
         if (isOverScrollbar(mouseX, mouseY)) {
@@ -180,10 +186,24 @@ public class ScrollableGridPanel<T extends AbstractWidget> extends AbstractConta
     }
 
     @Override
-    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+    //? if >=26.4 {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
+    //?} else {
+    /*protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+    *///?}
         title.setRectangle(width, TITLE_HEIGHT, getX(), getY());
-        title.extractRenderState(graphics, mouseX, mouseY, delta);
-        extractScrollbar(graphics, mouseX, mouseY);
+        //? if >=26.4 {
+        title.extractRenderState(graphics);
+        //?} else {
+        /*title.extractRenderState(graphics, mouseX, mouseY, delta);
+        *///?}
+        //? if >=26.4 {
+        extractScrollbar(graphics);
+        //?} else {
+        /*extractScrollbar(graphics, mouseX, mouseY);
+        *///?}
         positionItems();
 
         if (metrics().width() == 0 || metrics().height() == 0) {
@@ -193,7 +213,11 @@ public class ScrollableGridPanel<T extends AbstractWidget> extends AbstractConta
         try {
             for (T item : items) {
                 if (item.getBottom() > viewportTop() && item.getY() < getBottom()) {
-                    item.extractRenderState(graphics, mouseX, mouseY, delta);
+                    //? if >=26.4 {
+                    item.extractRenderState(graphics);
+                    //?} else {
+                    /*item.extractRenderState(graphics, mouseX, mouseY, delta);
+                    *///?}
                 }
             }
         } finally {

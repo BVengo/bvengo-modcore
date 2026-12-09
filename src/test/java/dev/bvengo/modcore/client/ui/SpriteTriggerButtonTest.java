@@ -49,7 +49,11 @@ class SpriteTriggerButtonTest {
         AtomicInteger actions = new AtomicInteger();
         SpriteTriggerButton button = button(actions);
 
-        button.onPress(new KeyEvent(InputConstants.KEY_SPACE, 0, 0));
+        //? if >=26.4 {
+        button.onPress(new KeyEvent(InputConstants.KEY_SPACE, 0, 0, false));
+        //?} else {
+        /*button.onPress(new KeyEvent(InputConstants.KEY_SPACE, 0, 0));
+        *///?}
 
         assertEquals(1, actions.get());
         assertFalse(button.isSelected());
