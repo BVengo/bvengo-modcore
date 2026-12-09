@@ -62,7 +62,14 @@ class SpriteTriggerButtonTest {
     private SpriteTriggerButton button(AtomicInteger actions) {
         return new SpriteTriggerButton(0, 0, 20, 20, Component.literal("Action"),
                 ButtonSprites.forButton(Identifier.fromNamespaceAndPath("test", "action")),
-                button -> actions.incrementAndGet());
+                button -> actions.incrementAndGet()) {
+            @Override
+            public boolean isMouseOver(double mouseX, double mouseY) {
+                // Native hit testing reads live client input state on 26.4.
+                return isActive() && mouseX >= getX() && mouseX < getRight()
+                        && mouseY >= getY() && mouseY < getBottom();
+            }
+        };
     }
 
     private MouseButtonEvent mouse(double x, double y) {

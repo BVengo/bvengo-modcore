@@ -86,8 +86,15 @@ class ScrollableGridPanelTest {
     private List<SpriteButton> buttons(int count) {
         ButtonSprites sprites = ButtonSprites.forButton(Identifier.fromNamespaceAndPath("test", "item"));
 
-        return IntStream.range(0, count).mapToObj(index -> new SpriteButton(
-                0, 0, 16, 16, Component.literal(Integer.toString(index)), sprites, button -> {})).toList();
+        return IntStream.range(0, count).<SpriteButton>mapToObj(index -> new SpriteButton(
+                0, 0, 16, 16, Component.literal(Integer.toString(index)), sprites, button -> {}) {
+            @Override
+            public boolean isMouseOver(double mouseX, double mouseY) {
+                // Native hit testing reads live client input state on 26.4.
+                return isActive() && mouseX >= getX() && mouseX < getRight()
+                        && mouseY >= getY() && mouseY < getBottom();
+            }
+        }).toList();
     }
 
     private MouseButtonEvent mouse(double x, double y) {
