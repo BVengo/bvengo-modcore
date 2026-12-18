@@ -3,6 +3,7 @@ package dev.bvengo.modcore.client.ui;
 import dev.bvengo.modcore.client.compat.ResourceIds;
 import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.Test;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class ButtonSpritesTest {
