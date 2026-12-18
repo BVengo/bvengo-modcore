@@ -1,5 +1,8 @@
+//? if >=1.19.4 {
 package dev.bvengo.modcore.client.ui;
 
+import dev.bvengo.modcore.client.compat.ResourceIds;
+import dev.bvengo.modcore.client.compat.TextComponents;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
@@ -12,7 +15,6 @@ import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.Test;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -58,8 +60,8 @@ class TabbedPanelTest {
         private ScreenRectangle area;
 
         private TestTab(String title) {
-            button = new SpriteButton(0, 0, 20, 20, Component.literal(title),
-                    ButtonSprites.forButton(Identifier.fromNamespaceAndPath("test", "tab")), widget -> {});
+            button = new SpriteButton(0, 0, 20, 20, TextComponents.literal(title),
+                    ButtonSprites.forButton(ResourceIds.of("test", "tab")), widget -> {});
         }
 
         //? if <26.4
@@ -68,10 +70,10 @@ class TabbedPanelTest {
             return button.getMessage();
         }
 
-        //? if <26.4
+        //? if >=1.21.11 && <26.4
         //@Override
         public Component getTabExtraNarration() {
-            return Component.empty();
+            return TextComponents.empty();
         }
 
         @Override
@@ -92,3 +94,4 @@ class TabbedPanelTest {
         //?}
     }
 }
+//?}

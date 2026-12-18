@@ -1,8 +1,11 @@
 package dev.bvengo.modcore.client.ui;
 
+import dev.bvengo.modcore.client.compat.TextComponents;
 import java.util.Objects;
 import java.util.function.Consumer;
+//? if >=1.21.9 {
 import net.minecraft.client.input.InputWithModifiers;
+//?}
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 
@@ -18,14 +21,18 @@ public class SpriteToggleButton extends SpriteButton {
     }
 
     @Override
+    //? if >=1.21.9 {
     public void onPress(InputWithModifiers input) {
+    //?} else {
+    /*public void onPress() {
+    *///?}
         setSelected(!isSelected());
         onChange.accept(isSelected());
     }
 
     @Override
     protected MutableComponent createNarrationMessage() {
-        return Component.translatable("bvengomodcore.button.toggle", getMessage(),
-                Component.translatable(isSelected() ? "options.on" : "options.off"));
+        return TextComponents.translatable("bvengomodcore.button.toggle", getMessage(),
+                TextComponents.translatable(isSelected() ? "options.on" : "options.off"));
     }
 }

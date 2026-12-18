@@ -1,6 +1,8 @@
 package dev.bvengo.modcore.client.ui;
 
+import dev.bvengo.modcore.client.compat.TextComponents;
 import dev.bvengo.modcore.client.render.ItemIconRenderer;
+import dev.bvengo.modcore.client.compat.WidgetGeometry;
 import java.util.Objects;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -18,7 +20,7 @@ public abstract class ItemIconButton extends AbstractButton {
     private final ItemStack itemStack;
 
     protected ItemIconButton(Minecraft minecraft, ItemStack itemStack, int size) {
-        super(0, 0, size, size, Component.empty());
+        super(0, 0, size, size, TextComponents.empty());
         this.minecraft = Objects.requireNonNull(minecraft, "minecraft");
         this.itemStack = Objects.requireNonNull(itemStack, "itemStack");
     }
@@ -32,22 +34,29 @@ public abstract class ItemIconButton extends AbstractButton {
     public void extractContents(GuiGraphicsExtractor graphics) {
         int mouseX = graphics.mouseX();
         int mouseY = graphics.mouseY();
-    //?} else {
+    //?} else if >=1.20 {
     /*public void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+    *///?} else {
+    /*public void extractContents(com.mojang.blaze3d.vertex.PoseStack pose, int mouseX, int mouseY, float delta) {
+        dev.bvengo.modcore.client.render.LegacyGuiGraphics graphics = new dev.bvengo.modcore.client.render.LegacyGuiGraphics(pose);
     *///?}
-        if (isHovered() || isFocused()) {
-            graphics.fill(getX(), getY(), getRight(), getBottom(), HOVER_COLOUR);
+        if (WidgetGeometry.hovered(this) || isFocused()) {
+            graphics.fill(WidgetGeometry.x(this), WidgetGeometry.y(this), WidgetGeometry.right(this), WidgetGeometry.bottom(this), HOVER_COLOUR);
         }
 
-        ItemIconRenderer.draw(graphics, itemStack, getX(), getY(), Math.min(width, height),
+        ItemIconRenderer.draw(graphics, itemStack, WidgetGeometry.x(this), WidgetGeometry.y(this), Math.min(width, height),
                 width / 2.0f - 8, height / 2.0f - 8);
-        if (isHovered()) {
+        if (WidgetGeometry.hovered(this)) {
+            //? if >=1.21.6 {
             graphics.setTooltipForNextFrame(minecraft.font, itemStack, mouseX, mouseY);
+            //?} else {
+            /*graphics.renderTooltip(minecraft.font, itemStack, mouseX, mouseY);
+            *///?}
         }
     }
 
     @Override
     protected void updateWidgetNarration(NarrationElementOutput output) {
-        output.add(NarratedElementType.TITLE, Component.translatable("narration.item", itemStack.getHoverName()));
+        output.add(NarratedElementType.TITLE, TextComponents.translatable("narration.item", itemStack.getHoverName()));
     }
 }

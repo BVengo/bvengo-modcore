@@ -2,7 +2,11 @@ package dev.bvengo.modcore.client.render;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.world.item.ItemStack;
+//? if >=1.21.6 {
 import org.joml.Matrix3x2fStack;
+//?} else {
+/*import com.mojang.blaze3d.vertex.PoseStack;
+*///?}
 
 /** Shared item-atlas drawing without consumer-specific rendering mixins. */
 public final class ItemIconRenderer {
@@ -26,6 +30,7 @@ public final class ItemIconRenderer {
                 () -> graphics.fakeItem(stack, placement.x(), placement.y()));
     }
 
+    //? if >=1.21.6 {
     static void withScale(Matrix3x2fStack pose, float scale, Runnable draw) {
         pose.pushMatrix();
         try {
@@ -35,4 +40,15 @@ public final class ItemIconRenderer {
             pose.popMatrix();
         }
     }
+    //?} else {
+    /*static void withScale(PoseStack pose, float scale, Runnable draw) {
+        pose.pushPose();
+        try {
+            pose.scale(scale, scale, 1.0f);
+            draw.run();
+        } finally {
+            pose.popPose();
+        }
+    }
+    *///?}
 }

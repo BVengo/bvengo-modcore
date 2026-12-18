@@ -13,7 +13,8 @@ public record GridMetrics(int width, int height, int cellSize) {
     }
 
     public int contentHeight(int itemCount) {
-        return Math.ceilDiv(itemCount, columns()) * cellSize;
+        int rowCount = itemCount == 0 ? 0 : 1 + (itemCount - 1) / columns();
+        return rowCount * cellSize;
     }
 
     public int maxScroll(int itemCount) {

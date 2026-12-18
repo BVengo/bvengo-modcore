@@ -29,3 +29,16 @@ to replace the file atomically where supported. Invalid files and existing backu
 are never overwritten. The caller owns schema versions, alias rules, defaults and
 unknown-field retention, and must serialise access to the file. A missing file is
 transformed in memory without creating directories or files.
+
+## Native API boundaries
+
+Configuration bindings, category rules and persistence are shared across the
+historical targets. `client.compat` contains the native text, identifier, widget,
+input and screen boundaries. Before 1.20, `LegacyGuiGraphics` adapts pose-based
+rendering and restores the caller's model-view and scissor state. Tooltips before
+1.19.3 are drawn after the editor's widgets. A narrow widget accessor supplies
+height and older hover access where vanilla lacks public methods.
+
+Consumers should use these shared boundaries instead of copying native API
+conditions into their feature rules. Native tab widgets are available from 1.19.4.
+`ConfigEditorScreen` supplies its own category buttons on earlier versions.

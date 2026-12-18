@@ -1,5 +1,6 @@
 package dev.bvengo.modcore.client.ui;
 
+import dev.bvengo.modcore.client.compat.ResourceIds;
 import java.util.Objects;
 import net.minecraft.resources.Identifier;
 
@@ -16,10 +17,10 @@ public record ButtonSprites(Identifier off, Identifier on, Identifier offFocused
         String namespace = button.getNamespace();
 
         return new ButtonSprites(
-                Identifier.fromNamespaceAndPath(namespace, path + "off"),
-                Identifier.fromNamespaceAndPath(namespace, path + "on"),
-                Identifier.fromNamespaceAndPath(namespace, path + "off_hovered"),
-                Identifier.fromNamespaceAndPath(namespace, path + "on_hovered"));
+                ResourceIds.of(namespace, path + "off"),
+                ResourceIds.of(namespace, path + "on"),
+                ResourceIds.of(namespace, path + "off_hovered"),
+                ResourceIds.of(namespace, path + "on_hovered"));
     }
 
     public Identifier select(boolean selected, boolean focused) {

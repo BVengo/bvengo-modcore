@@ -13,7 +13,6 @@ import java.util.Map;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -129,6 +128,27 @@ class JsonConfigStoreTest {
         }
     }
 
-    private record Settings(String name, boolean enabled) {
+    private static final class Settings {
+        private final String name;
+        private final boolean enabled;
+
+        private Settings(String name, boolean enabled) {
+            this.name = name;
+            this.enabled = enabled;
+        }
+
+        @Override
+        public boolean equals(Object other) {
+            if (!(other instanceof Settings settings)) {
+                return false;
+            }
+
+            return name.equals(settings.name) && enabled == settings.enabled;
+        }
+
+        @Override
+        public int hashCode() {
+            return java.util.Objects.hash(name, enabled);
+        }
     }
 }

@@ -49,7 +49,7 @@ public final class JsonConfigStore<T> {
         }
 
         try (reader) {
-            T value = gson.fromJson(reader, type);
+            T value = gson.fromJson(reader, type.getType());
             if (value == null) {
                 throw new JsonParseException("Config must contain a non-null JSON value: " + file);
             }

@@ -1,3 +1,4 @@
+//? if >=1.19.4 {
 package dev.bvengo.modcore.client.ui;
 
 import java.util.Arrays;
@@ -60,8 +61,11 @@ public final class TabbedPanel {
     public void arrange(int width, int height, HeaderAndFooterLayout layout) {
         //? if >=26.2 {
         ((MenuTabBar) navigation).arrangeElements(width);
-        //?} else {
+        //?} else if >=26.1 {
         /*navigation.updateWidth(width);
+        navigation.arrangeElements();
+        *///?} else {
+        /*navigation.setWidth(width);
         navigation.arrangeElements();
         *///?}
         int tabBottom = navigation.getRectangle().bottom();
@@ -72,3 +76,4 @@ public final class TabbedPanel {
         manager.setTabArea(new ScreenRectangle(0, tabBottom, width, contentHeight));
     }
 }
+//?}

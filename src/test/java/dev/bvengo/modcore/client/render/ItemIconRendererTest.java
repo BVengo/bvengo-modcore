@@ -1,10 +1,12 @@
 package dev.bvengo.modcore.client.render;
 
+//? if >=1.21.6 {
 import org.joml.Matrix3x2f;
 import org.joml.Matrix3x2fStack;
-import org.joml.Vector2f;
+//?} else {
+/*import com.mojang.blaze3d.vertex.PoseStack;
+*///?}
 import org.junit.jupiter.api.Test;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
@@ -17,11 +19,8 @@ class ItemIconRendererTest {
     @Test
     void scalingPreservesTheItemCentreAndOffsets() {
         ItemIconPlacement placement = ItemIconPlacement.at(100, 40, 8, 4, -4);
-        Vector2f centre = new Matrix3x2f().scale(placement.scale())
-                .transformPosition(placement.x() + 8, placement.y() + 8, new Vector2f());
-
-        assertEquals(112, centre.x);
-        assertEquals(44, centre.y);
+        assertEquals(112, (placement.x() + 8) * placement.scale());
+        assertEquals(44, (placement.y() + 8) * placement.scale());
     }
 
     @Test
@@ -38,6 +37,7 @@ class ItemIconRendererTest {
 
     @Test
     void restoresParentPoseAfterNestedDrawingAndFailure() {
+        //? if >=1.21.6 {
         Matrix3x2fStack pose = new Matrix3x2fStack(4);
         pose.translate(20, 30).scale(2);
         Matrix3x2f original = new Matrix3x2f(pose);
@@ -50,6 +50,21 @@ class ItemIconRendererTest {
         }));
 
         assertEquals(original, new Matrix3x2f(pose));
+        //?} else {
+        /*PoseStack pose = new PoseStack();
+        pose.translate(20, 30, 0);
+        pose.scale(2, 2, 1);
+        String original = pose.last().pose().toString();
+
+        assertThrows(IllegalStateException.class, () -> ItemIconRenderer.withScale(pose, 0.5f, () -> {
+            String outer = pose.last().pose().toString();
+            ItemIconRenderer.withScale(pose, 2, () -> assertEquals(original, pose.last().pose().toString()));
+            assertEquals(outer, pose.last().pose().toString());
+            throw new IllegalStateException("Drawing failed");
+        }));
+
+        assertEquals(original, pose.last().pose().toString());
+        *///?}
     }
 
     @Test

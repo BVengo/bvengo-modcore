@@ -1,6 +1,9 @@
 package dev.bvengo.modcore.client.config;
 
+import dev.bvengo.modcore.client.compat.GuiButtons;
+import dev.bvengo.modcore.client.compat.TextComponents;
 import com.mojang.blaze3d.platform.InputConstants;
+import dev.bvengo.modcore.client.compat.GuiTooltips;
 import java.util.Objects;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
@@ -9,9 +12,10 @@ import java.util.function.Supplier;
 import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.network.chat.Component;
+//? if >=1.21.9 {
 import net.minecraft.client.input.KeyEvent;
+//?}
 
 /** A live setting binding with independent default and screen-opening values. */
 public final class ConfigOption<T> {
@@ -38,10 +42,10 @@ public final class ConfigOption<T> {
     public static ConfigOption<Boolean> toggle(String key, Supplier<Boolean> getter,
             Consumer<Boolean> setter, boolean defaultValue) {
         return new ConfigOption<>(key, getter, setter, defaultValue, (option, x, y, width) ->
-                Button.builder(option.message(Component.translatable(option.getter.get() ? "options.on" : "options.off")),
+                GuiButtons.builder(option.message(TextComponents.translatable(option.getter.get() ? "options.on" : "options.off")),
                         button -> {
                             option.setter.accept(!option.getter.get());
-                            button.setMessage(option.message(Component.translatable(option.getter.get() ? "options.on" : "options.off")));
+                            button.setMessage(option.message(TextComponents.translatable(option.getter.get() ? "options.on" : "options.off")));
                         }).bounds(x, y, width, 20).build(), () -> true);
     }
 
@@ -51,7 +55,7 @@ public final class ConfigOption<T> {
         E[] values = defaultValue.getDeclaringClass().getEnumConstants();
 
         return new ConfigOption<>(key, getter, setter, defaultValue, (option, x, y, width) ->
-                Button.builder(option.message(label.apply(option.getter.get())), button -> {
+                GuiButtons.builder(option.message(label.apply(option.getter.get())), button -> {
                     E next = values[(option.getter.get().ordinal() + 1) % values.length];
                     option.setter.accept(next);
                     button.setMessage(option.message(label.apply(next)));
@@ -77,7 +81,7 @@ public final class ConfigOption<T> {
     /** Creates a widget bound to this setting. Recreate after reset or undo. */
     public AbstractWidget createWidget(int x, int y, int width) {
         AbstractWidget widget = factory.create(this, x, y, width);
-        widget.setTooltip(Tooltip.create(Component.translatable(key + ".tooltip")));
+        GuiTooltips.attach(widget, TextComponents.translatable(key + ".tooltip"));
         widget.active = isAvailable();
         return widget;
     }
@@ -103,7 +107,7 @@ public final class ConfigOption<T> {
     }
 
     private Component message(Component value) {
-        return Component.translatable("bvengomodcore.button.toggle", Component.translatable(key), value);
+        return TextComponents.translatable("bvengomodcore.button.toggle", TextComponents.translatable(key), value);
     }
 
     private interface WidgetFactory<T> {
@@ -114,9 +118,10 @@ public final class ConfigOption<T> {
         private final ConfigOption<Integer> option;
         private final int minimum;
         private final int maximum;
+        private boolean keyboardEditing;
 
         private IntegerSlider(ConfigOption<Integer> option, int x, int y, int width, int minimum, int maximum) {
-            super(x, y, width, 20, Component.empty(),
+            super(x, y, width, 20, TextComponents.empty(),
                     (double) (option.getter.get() - minimum) / (maximum - minimum));
             this.option = option;
             this.minimum = minimum;
@@ -126,7 +131,7 @@ public final class ConfigOption<T> {
 
         @Override
         protected void updateMessage() {
-            setMessage(option.message(Component.literal(Integer.toString(option.getter.get()))));
+            setMessage(option.message(TextComponents.literal(Integer.toString(option.getter.get()))));
         }
 
         @Override
@@ -137,17 +142,40 @@ public final class ConfigOption<T> {
         }
 
         @Override
+        //? if >=1.21.9 {
         public boolean keyPressed(KeyEvent event) {
-            boolean left = event.key() == InputConstants.KEY_LEFT;
-            boolean right = event.key() == InputConstants.KEY_RIGHT;
+            int key = event.key();
+        //?} else {
+        /*public boolean keyPressed(int key, int scanCode, int modifiers) {
+        *///?}
+            boolean left = key == InputConstants.KEY_LEFT;
+            boolean right = key == InputConstants.KEY_RIGHT;
+            //? if >=1.21.11 {
             if (canChangeValue && (left || right)) {
                 int step = left ? -1 : 1;
-                int selected = Math.clamp(option.getter.get() + step, minimum, maximum);
+                int selected = Math.max(minimum, Math.min(maximum, option.getter.get() + step));
                 setValue((double) (selected - minimum) / (maximum - minimum));
                 return true;
             }
+            //?} else {
+            /*if ((keyboardEditing || isFocused()) && (left || right)) {
+                int step = left ? -1 : 1;
+                int selected = Math.max(minimum, Math.min(maximum, option.getter.get() + step));
+                value = (double) (selected - minimum) / (maximum - minimum);
+                option.setter.accept(selected);
+                updateMessage();
+                return true;
+            }
+            if (key == InputConstants.KEY_SPACE || key == InputConstants.KEY_RETURN || key == InputConstants.KEY_NUMPADENTER) {
+                keyboardEditing = !keyboardEditing;
+            }
+            *///?}
 
+            //? if >=1.21.9 {
             return super.keyPressed(event);
+            //?} else {
+            /*return super.keyPressed(key, scanCode, modifiers);
+            *///?}
         }
     }
 }

@@ -1,15 +1,18 @@
 package dev.bvengo.modcore.client.ui;
 
+import dev.bvengo.modcore.client.compat.ResourceIds;
+import dev.bvengo.modcore.client.compat.TextComponents;
 import com.mojang.blaze3d.platform.InputConstants;
 import java.util.List;
 import java.util.stream.IntStream;
 import net.minecraft.client.gui.Font;
+//? if >=1.21.9 {
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.input.MouseButtonInfo;
+//?}
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.Test;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -59,35 +62,43 @@ class ScrollableGridPanelTest {
 
         assertEquals(0, panel.scrollAmount());
         assertNull(panel.getFocused());
-        assertSame(items.getFirst(), panel.getChildAt(5, 17).orElseThrow());
+        assertSame(items.get(0), panel.getChildAt(5, 17).orElseThrow());
     }
 
     @Test
     void scrollbarDragUsesTheViewportAndStopsOnRelease() {
         ScrollableGridPanel<SpriteButton> panel = panel();
         panel.setItems(buttons(10), true);
-        MouseButtonEvent press = mouse(53, 17);
 
-        assertTrue(panel.updateScrolling(press));
-        assertTrue(panel.mouseDragged(press, 0, 8));
+        assertTrue(beginScroll(panel, 53, 17));
+        assertTrue(drag(panel, 53, 17, 8));
         assertEquals(16, panel.scrollAmount());
-        panel.onRelease(press);
-        panel.mouseDragged(press, 0, 8);
+        release(panel, 53, 17);
+        drag(panel, 53, 17, 8);
 
         assertEquals(16, panel.scrollAmount());
-        assertFalse(panel.updateScrolling(mouse(53, 1)));
+        assertFalse(beginScroll(panel, 53, 1));
     }
 
     private ScrollableGridPanel<SpriteButton> panel() {
         // Layout and input checks do not request glyphs from the font provider.
-        return new ScrollableGridPanel<>(new Font(null), 0, 0, 62, 48, 16, Component.empty());
+        //? if >=1.21.9 {
+        Font font = new Font(null);
+        //?} else {
+        /*//? if >=1.19.1 {
+        Font font = new Font(id -> null, false);
+        //?} else {
+        Font font = new Font(id -> null);
+        //?}
+        *///?}
+        return new ScrollableGridPanel<>(font, 0, 0, 62, 48, 16, TextComponents.empty());
     }
 
     private List<SpriteButton> buttons(int count) {
-        ButtonSprites sprites = ButtonSprites.forButton(Identifier.fromNamespaceAndPath("test", "item"));
+        ButtonSprites sprites = ButtonSprites.forButton(ResourceIds.of("test", "item"));
 
         return IntStream.range(0, count).<SpriteButton>mapToObj(index -> new SpriteButton(
-                0, 0, 16, 16, Component.literal(Integer.toString(index)), sprites, button -> {}) {
+                0, 0, 16, 16, TextComponents.literal(Integer.toString(index)), sprites, button -> {}) {
             @Override
             public boolean isMouseOver(double mouseX, double mouseY) {
                 // Native hit testing reads live client input state on 26.4.
@@ -97,7 +108,33 @@ class ScrollableGridPanelTest {
         }).toList();
     }
 
-    private MouseButtonEvent mouse(double x, double y) {
+    private static boolean beginScroll(ScrollableGridPanel<?> panel, double x, double y) {
+        //? if >=1.21.9 {
+        return panel.updateScrolling(mouse(x, y));
+        //?} else {
+        /*return panel.updateScrolling(x, y, InputConstants.MOUSE_BUTTON_LEFT);
+        *///?}
+    }
+
+    private static boolean drag(ScrollableGridPanel<?> panel, double x, double y, double deltaY) {
+        //? if >=1.21.9 {
+        return panel.mouseDragged(mouse(x, y), 0, deltaY);
+        //?} else {
+        /*return panel.mouseDragged(x, y, InputConstants.MOUSE_BUTTON_LEFT, 0, deltaY);
+        *///?}
+    }
+
+    private static void release(ScrollableGridPanel<?> panel, double x, double y) {
+        //? if >=1.21.9 {
+        panel.onRelease(mouse(x, y));
+        //?} else {
+        /*panel.onRelease(x, y);
+        *///?}
+    }
+
+    //? if >=1.21.9 {
+    private static MouseButtonEvent mouse(double x, double y) {
         return new MouseButtonEvent(x, y, new MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT, 0));
     }
+    //?}
 }

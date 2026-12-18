@@ -11,7 +11,11 @@ public class ScrollableList<E extends ContainerObjectSelectionList.Entry<E>> ext
 
     public ScrollableList(Minecraft minecraft, int width, int height, int y,
             int rowHeight, int preferredRowWidth, int horizontalMargin, int scrollbarInset) {
+        //? if >=1.20.3 {
         super(minecraft, width, height, y, rowHeight);
+        //?} else {
+        /*super(minecraft, width, height, y, y + height, rowHeight);
+        *///?}
         this.preferredRowWidth = preferredRowWidth;
         this.horizontalMargin = horizontalMargin;
         this.scrollbarInset = scrollbarInset;
@@ -24,16 +28,28 @@ public class ScrollableList<E extends ContainerObjectSelectionList.Entry<E>> ext
     }
 
     @Override
+    //? if >=1.21.4 {
     protected int scrollBarX() {
-        return Math.min(super.scrollBarX(), getRight() - scrollbarInset);
+        return Math.min(super.scrollBarX(), getX() + width - scrollbarInset);
     }
+    //?} else {
+    /*protected int getScrollbarPosition() {
+        //? if >=1.20.3 {
+        return Math.min(super.getScrollbarPosition(), getX() + width - scrollbarInset);
+        //?} else {
+        return Math.min(super.getScrollbarPosition(), x1 - scrollbarInset);
+        //?}
+    }
+    *///?}
 
     public void addWidgetEntry(E entry) {
         addEntry(entry);
     }
 
+    //? if >=1.20 {
     @Override
     public void clearEntries() {
         super.clearEntries();
     }
+    //?}
 }

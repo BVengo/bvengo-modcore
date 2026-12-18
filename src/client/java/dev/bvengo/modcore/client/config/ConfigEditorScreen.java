@@ -1,5 +1,10 @@
 package dev.bvengo.modcore.client.config;
 
+import dev.bvengo.modcore.client.compat.GuiButtons;
+import dev.bvengo.modcore.client.compat.TextComponents;
+import dev.bvengo.modcore.client.compat.GuiScreens;
+import dev.bvengo.modcore.client.compat.GuiTooltips;
+import dev.bvengo.modcore.client.compat.WidgetGeometry;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -8,7 +13,6 @@ import java.util.Set;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
-import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.AlertScreen;
 import net.minecraft.network.chat.CommonComponents;
@@ -16,7 +20,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.locale.Language;
 
 /** Live config editor with categories, search, collapsible groups, resets and undo. */
-public class ConfigEditorScreen extends Screen {
+public class ConfigEditorScreen extends ConfigBaseScreen {
     private final Screen parent;
     private final List<ConfigCategory> categories;
     private final SaveAction save;
@@ -26,6 +30,7 @@ public class ConfigEditorScreen extends Screen {
     private int categoryIndex;
     private int page;
     private String search = "";
+    private EditBox searchBox;
 
     /** Creates an editor whose bindings remain live until the consumer saves them. */
     public ConfigEditorScreen(Screen parent, Component title, List<ConfigCategory> categories, SaveAction save) {
@@ -54,7 +59,7 @@ public class ConfigEditorScreen extends Screen {
         int tabWidth = (width - 16) / categories.size();
         for (int index = 0; index < categories.size(); index++) {
             int selected = index;
-            Button tab = addRenderableWidget(Button.builder(Component.translatable(categories.get(index).key()), button -> {
+            Button tab = addRenderableWidget(GuiButtons.builder(TextComponents.translatable(categories.get(index).key()), button -> {
                 categoryIndex = selected;
                 page = 0;
                 rebuildWidgets();
@@ -63,12 +68,19 @@ public class ConfigEditorScreen extends Screen {
             addDescription(tab, categories.get(index).key());
         }
 
-        EditBox searchBox = new EditBox(font, 8, 34, width - 16, 20,
-                Component.translatable("bvengomodcore.config.search"));
-        searchBox.setHint(Component.translatable("bvengomodcore.config.search"));
+        searchBox = new EditBox(font, 8, 34, width - 16, 20,
+                TextComponents.translatable("bvengomodcore.config.search"));
+        //? if >=1.19.4 {
+        searchBox.setHint(TextComponents.translatable("bvengomodcore.config.search"));
+        //?} else {
+        /*searchBox.setSuggestion(search.isEmpty() ? TextComponents.translatable("bvengomodcore.config.search").getString() : null);
+        *///?}
         searchBox.setValue(search);
         searchBox.setResponder(value -> {
             search = value;
+            //? if <1.19.4 {
+            /*searchBox.setSuggestion(value.isEmpty() ? TextComponents.translatable("bvengomodcore.config.search").getString() : null);
+            *///?}
             page = 0;
             rowWidgets.forEach(this::removeWidget);
             rowWidgets.clear();
@@ -95,7 +107,7 @@ public class ConfigEditorScreen extends Screen {
             int y = 62 + (index - start) * 24;
             if (row.option() == null) {
                 String prefix = collapsed.contains(row.group().key()) ? "+ " : "- ";
-                Button group = Button.builder(Component.literal(prefix).append(Component.translatable(row.group().key())), button -> {
+                Button group = GuiButtons.builder(TextComponents.literal(prefix).append(TextComponents.translatable(row.group().key())), button -> {
                     if (!collapsed.remove(row.group().key())) {
                         collapsed.add(row.group().key());
                     }
@@ -108,17 +120,17 @@ public class ConfigEditorScreen extends Screen {
 
             ConfigOption<?> option = row.option();
             AbstractWidget control = addRowWidget(option.createWidget(8, y, rowWidth - 48));
-            Button reset = addRowWidget(Button.builder(Component.translatable("bvengomodcore.config.reset"), button -> {
+            Button reset = addRowWidget(GuiButtons.builder(TextComponents.translatable("bvengomodcore.config.reset"), button -> {
                 option.reset();
                 rebuildWidgets();
             }).bounds(rowWidth - 36, y, 44, 20).build());
-            reset.setTooltip(Tooltip.create(Component.translatable("bvengomodcore.config.reset_setting", Component.translatable(option.key()))));
+            GuiTooltips.attach(reset, TextComponents.translatable("bvengomodcore.config.reset_setting", TextComponents.translatable(option.key())));
             optionWidgets.add(new OptionWidgets(option, control, reset));
         }
 
-        Button previous = addRowWidget(Button.builder(Component.translatable("bvengomodcore.config.previous"),
+        Button previous = addRowWidget(GuiButtons.builder(TextComponents.translatable("bvengomodcore.config.previous"),
                 button -> changePage(-1)).bounds(8, height - 50, 80, 20).build());
-        Button next = addRowWidget(Button.builder(Component.translatable("bvengomodcore.config.next"),
+        Button next = addRowWidget(GuiButtons.builder(TextComponents.translatable("bvengomodcore.config.next"),
                 button -> changePage(1)).bounds(92, height - 50, 80, 20).build());
         previous.active = page > 0;
         next.active = page + 1 < pageCount;
@@ -131,7 +143,7 @@ public class ConfigEditorScreen extends Screen {
 
     private void addDescription(AbstractWidget widget, String key) {
         if (Language.getInstance().has(key + ".tooltip")) {
-            widget.setTooltip(Tooltip.create(Component.translatable(key + ".tooltip")));
+            GuiTooltips.attach(widget, TextComponents.translatable(key + ".tooltip"));
         }
     }
 
@@ -141,10 +153,10 @@ public class ConfigEditorScreen extends Screen {
         ConfigCategory category = categories.get(categoryIndex);
 
         for (ConfigGroup group : category.groups()) {
-            boolean groupMatches = Component.translatable(group.key()).getString().toLowerCase(Locale.ROOT).contains(query);
+            boolean groupMatches = TextComponents.translatable(group.key()).getString().toLowerCase(Locale.ROOT).contains(query);
             List<ConfigOption<?>> matching = group.options().stream().filter(option -> query.isEmpty() || groupMatches
-                    || Component.translatable(option.key()).getString().toLowerCase(Locale.ROOT).contains(query)
-                    || Component.translatable(option.key() + ".tooltip").getString().toLowerCase(Locale.ROOT).contains(query)).toList();
+                    || TextComponents.translatable(option.key()).getString().toLowerCase(Locale.ROOT).contains(query)
+                    || TextComponents.translatable(option.key() + ".tooltip").getString().toLowerCase(Locale.ROOT).contains(query)).toList();
             if (matching.isEmpty()) {
                 continue;
             }
@@ -162,15 +174,15 @@ public class ConfigEditorScreen extends Screen {
 
     private void addFooter() {
         int buttonWidth = (width - 24) / 3;
-        addRenderableWidget(Button.builder(Component.translatable("bvengomodcore.config.reset_all"), button -> {
+        addRenderableWidget(GuiButtons.builder(TextComponents.translatable("bvengomodcore.config.reset_all"), button -> {
             allOptions().forEach(ConfigOption::reset);
             rebuildWidgets();
         }).bounds(8, height - 26, buttonWidth, 20).build());
-        addRenderableWidget(Button.builder(Component.translatable("bvengomodcore.config.undo"), button -> {
+        addRenderableWidget(GuiButtons.builder(TextComponents.translatable("bvengomodcore.config.undo"), button -> {
             allOptions().forEach(ConfigOption::undo);
             rebuildWidgets();
         }).bounds(12 + buttonWidth, height - 26, buttonWidth, 20).build());
-        addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, button -> onClose())
+        addRenderableWidget(GuiButtons.builder(CommonComponents.GUI_DONE, button -> onClose())
                 .bounds(16 + buttonWidth * 2, height - 26, buttonWidth, 20).build());
     }
 
@@ -186,7 +198,7 @@ public class ConfigEditorScreen extends Screen {
 
     /** Returns the hovered or focused setting key for consumer preview selection. */
     public String activeOptionKey() {
-        return optionWidgets.stream().filter(row -> row.control().isHovered())
+        return optionWidgets.stream().filter(row -> WidgetGeometry.hovered(row.control()))
                 .map(row -> row.option().key()).findFirst().orElseGet(() ->
                         optionWidgets.stream().filter(row -> row.control().isFocused())
                                 .map(row -> row.option().key()).findFirst().orElse(""));
@@ -194,6 +206,10 @@ public class ConfigEditorScreen extends Screen {
 
     @Override
     public void tick() {
+        //? if <1.20 {
+        /*searchBox.tick();
+        *///?}
+
         for (OptionWidgets row : optionWidgets) {
             row.control().active = row.option().isAvailable();
             row.reset().active = row.option().isModified() && row.option().isAvailable();
@@ -204,11 +220,11 @@ public class ConfigEditorScreen extends Screen {
     public void onClose() {
         try {
             save.save();
-            minecraft.setScreenAndShow(parent);
+            GuiScreens.show(minecraft, parent);
         } catch (Exception exception) {
-            minecraft.setScreenAndShow(new AlertScreen(
-                    () -> minecraft.setScreenAndShow(this), Component.translatable("bvengomodcore.config.save_failed"),
-                    Component.literal(exception.getMessage() == null ? exception.getClass().getSimpleName() : exception.getMessage())));
+            GuiScreens.show(minecraft, new AlertScreen(
+                    () -> GuiScreens.show(minecraft, this), TextComponents.translatable("bvengomodcore.config.save_failed"),
+                    TextComponents.literal(exception.getMessage() == null ? exception.getClass().getSimpleName() : exception.getMessage())));
         }
     }
 
