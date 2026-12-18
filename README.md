@@ -3,6 +3,9 @@
 Shared configuration and client UI library for BVengo's Minecraft mods.
 Installed separately from the mods that require it.
 
+See [configuration components](docs/configuration.md) for the native editor and
+JSON migration contracts.
+
 ## Installation
 
 Place the matching Minecraft JAR in your `mods` folder. Each JAR supports both

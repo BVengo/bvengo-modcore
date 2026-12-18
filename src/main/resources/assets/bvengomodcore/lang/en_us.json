@@ -3,5 +3,11 @@
     "bvengomodcore.config.empty": "No mod settings registered.",
     "bvengomodcore.config.previous": "Previous",
     "bvengomodcore.config.next": "Next",
-    "bvengomodcore.button.toggle": "%s: %s"
+    "bvengomodcore.button.toggle": "%s: %s",
+    "bvengomodcore.config.search": "Search settings",
+    "bvengomodcore.config.reset": "Reset",
+    "bvengomodcore.config.reset_setting": "Reset %s to its default",
+    "bvengomodcore.config.reset_all": "Reset all",
+    "bvengomodcore.config.undo": "Undo changes",
+    "bvengomodcore.config.save_failed": "Could not save settings"
 }
