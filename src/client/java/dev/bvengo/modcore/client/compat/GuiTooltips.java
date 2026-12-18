@@ -37,8 +37,13 @@ public final class GuiTooltips {
             if (child instanceof AbstractWidget widget && widget.isHoveredOrFocused()) {
                 Component description = DESCRIPTIONS.get(widget);
                 if (description != null) {
-                    screen.renderTooltip(graphics.pose(), Minecraft.getInstance().font.split(description,
-                            Math.max(100, screen.width / 2)), mouseX, mouseY);
+                    var font = Minecraft.getInstance().font;
+                    int maximumWidth = Math.max(1, Math.min(screen.width / 2, screen.width - 24));
+                    var lines = font.split(description, maximumWidth);
+                    int tooltipWidth = lines.stream().mapToInt(font::width).max().orElse(0);
+                    int anchorX = Math.max(0, Math.min(mouseX, screen.width - tooltipWidth - 16));
+
+                    screen.renderTooltip(graphics.pose(), lines, anchorX, mouseY);
                     return;
                 }
             }

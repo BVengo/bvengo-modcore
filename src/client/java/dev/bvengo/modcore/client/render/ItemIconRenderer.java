@@ -27,7 +27,13 @@ public final class ItemIconRenderer {
 
         ItemIconPlacement placement = ItemIconPlacement.at(x, y, size, offsetX, offsetY);
         withScale(graphics.pose(), placement.scale(),
-                () -> graphics.fakeItem(stack, placement.x(), placement.y()));
+                () -> {
+                    //? if <1.20 {
+                    /*// Pose-based item models need an explicit layer above the containing item.
+                    graphics.pose().translate(0.0, 0.0, 200.0);
+                    *///?}
+                    graphics.fakeItem(stack, placement.x(), placement.y());
+                });
     }
 
     //? if >=1.21.6 {

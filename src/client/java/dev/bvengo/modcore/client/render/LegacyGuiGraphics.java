@@ -60,10 +60,18 @@ public final class LegacyGuiGraphics {
     }
     *///?}
 
-    /** Draws an opaque or translucent rectangle using the caller's pose. */
+    /** Draws a GUI rectangle above item model depth, preserving the caller's depth state. */
     //? if <1.20 {
     /*public void fill(int left, int top, int right, int bottom, int colour) {
-        GuiComponent.fill(pose, left, top, right, bottom, colour);
+        boolean depthTest = GL11.glIsEnabled(GL11.GL_DEPTH_TEST);
+        RenderSystem.disableDepthTest();
+        try {
+            GuiComponent.fill(pose, left, top, right, bottom, colour);
+        } finally {
+            if (depthTest) {
+                RenderSystem.enableDepthTest();
+            }
+        }
     }
     *///?}
 
