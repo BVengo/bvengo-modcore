@@ -2,7 +2,7 @@ package dev.bvengo.modcore.client.config;
 
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
-//? if <1.21.11 && >=1.20 {
+//? if <1.21.6 && >=1.20 {
 /*import net.minecraft.client.gui.GuiGraphicsExtractor;
 *///?} else if <1.20 {
 /*import com.mojang.blaze3d.vertex.PoseStack;
@@ -24,7 +24,7 @@ public abstract class ConfigBaseScreen extends Screen {
     }
     *///?}
 
-    //? if <1.21.11 && >=1.20 {
+    //? if <1.21.6 && >=1.20 {
     /*@Override
     public void render(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
         //? if >=1.20.2 {
