@@ -8,8 +8,8 @@ JSON migration contracts.
 
 ## Installation
 
-Place the matching Minecraft JAR in your `mods` folder. Each JAR supports both
-Fabric and NeoForge.
+Place the matching Minecraft JAR in your `mods` folder. See [mod.toml](mod.toml)
+for supported Minecraft versions and loaders.
 
 ## Running
 
